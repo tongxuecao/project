@@ -1,0 +1,167 @@
+@startuml
+class com.example.minesweeper.ui.Menu {
+~ JMenuBar menuBar
+~ JMenu gameMenu
+~ JMenuItem newGameItem
+~ JMenu helpMenu
+~ JMenuItem gameRule
+~ JMenu RankingList
+~ JMenuItem lookRanking
+- void showRankingDialog(JFrame,GameState)
+- List<String> getTop10Ranking(String)
+}
+
+
+class com.example.minesweeper.game.state.GameState {
+- GameStatus status
+- Board board
+- boolean isFirstClick
+- NorthPanel panel
++ boolean isFirstClick()
++ void setFirstClick(boolean)
++ void setNorthPanel(NorthPanel)
++ NorthPanel getNorthPanel()
++ GameStatus getStatus()
++ void setStatus(GameStatus)
++ Board getBoard()
+}
+
+
+enum com.example.minesweeper.game.cell.CellStatus {
++  HIDDEN
++  OPEN
++  FLAGGED
+}
+
+enum com.example.minesweeper.game.board.BoardSize {
++  EASY
++  MEDIUM
++  HARD
++ int rows
++ int cols
++ int mines
+}
+
+class com.example.minesweeper.game.generator.RandomMineGenerator {
++ void placeMinesExceptArea(Board,int,int)
+- boolean isInSafeArea(int,int,int,int,int)
+- int count(Board,int,int)
+}
+
+class com.example.minesweeper.app.Main {
++ {static} void main(String[])
+}
+
+enum com.example.minesweeper.game.state.GameStatus {
++  RUNNING
++  WIN
++  LOSE
+}
+
+class com.example.minesweeper.ui.StartWindow {
+- JButton button1
+- void initUI()
+}
+
+
+class com.example.minesweeper.game.rule.StandardRule {
+- MineGenerator generator
++ void onOpen(GameState,int,int)
++ void areAllMinesFlaggedWin(Board,GameState)
+- void floodFill(Board,int,int)
+- boolean isCleared(Board)
+- boolean areAllMinesFlagged(Board)
++ int getFlagCount(GameState)
+- void revealAllMines(Board)
+}
+
+
+class com.example.minesweeper.ui.NorthPanel {
+- JLabel timeLabel
+- Timer swingTimer
+- int elapsedSeconds
+- JButton again
+- JLabel FlagCountLabel
++ void setButton(String)
++ void setFlagCountText(String)
+- void updateDisplay()
++ void startTimer()
++ void stopTimer()
++ int getElapsedSeconds()
+}
+
+
+interface com.example.minesweeper.game.rule.GameRule {
+~ void onOpen(GameState,int,int)
+~ int getFlagCount(GameState)
+~ void areAllMinesFlaggedWin(Board,GameState)
+}
+
+class com.example.minesweeper.app.GameApplication {
+- SwingUI currentUI
+- BoardSize size
++ void start(BoardSize)
+}
+
+
+interface com.example.minesweeper.game.generator.MineGenerator {
++ void placeMinesExceptArea(Board,int,int)
+}
+
+class com.example.minesweeper.ui.SwingUI {
+- GameState state
+- GameRule rule
+- JFrame frame
+- JButton[][] buttons
+- int showMineCount
+- {static} int IMAGE_SIZE
+- {static} Image flagImage
+- {static} Image mineImage
+- {static} boolean imagesLoaded
+- void loadAndCacheImages()
+- Image createDefaultImage(Color)
++ JFrame getFrame()
+- void initUI()
++ void show()
+- void updateView()
+- void checkEnd()
+~ void writeRanking(GameState)
+}
+
+
+class com.example.minesweeper.game.board.Board {
+- int rows
+- int cols
+- int mineCount
+- Cell[][] cells
+- BoardSize size
++ int getRows()
++ int getCols()
++ int getMineCount()
++ Cell getCell(int,int)
++ boolean inBounds(int,int)
++ BoardSize getSize()
+}
+
+
+class com.example.minesweeper.game.cell.Cell {
+- boolean mine
+- int adjacentMines
+- CellStatus status
++ void setMine()
++ boolean isMine()
++ void setAdjacentMines(int)
++ int getAdjacentMines()
++ CellStatus getStatus()
++ boolean open()
++ void toggleFlag()
+}
+
+
+
+
+com.example.minesweeper.game.generator.MineGenerator <|.. com.example.minesweeper.game.generator.RandomMineGenerator
+com.example.minesweeper.ui.JFrame <|-- com.example.minesweeper.ui.StartWindow
+com.example.minesweeper.game.rule.GameRule <|.. com.example.minesweeper.game.rule.StandardRule
+com.example.minesweeper.ui.JPanel <|-- com.example.minesweeper.ui.NorthPanel
+@enduml
